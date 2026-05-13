@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+
+{% block title %}API Documentation - Trading Platform{% endblock %}
+
+{% block content %}
+<h2>📚 API Documentation</h2>
+
+<div class="info">
+    <strong>API Root:</strong> <code>http://localhost:8000/api/</code><br>
+    <strong>Authentication:</strong> JWT Token (Bearer token in Authorization header)<br>
+    <strong>Format:</strong> JSON
+</div>
+
+<h3>🔐 Authentication Endpoints</h3>
+
+<h4>1. Register New User</h4>
+<code>POST /api/users/register/</code>
+<div class="code-block">
+Request:
+{
+  "username": "trader",
+  "email": "trader@example.com",
+  "password": "secure_password"
+}
+
+Response:
+{
+  "id": 1,
+  "username": "trader",
+  "email": "trader@example.com",
+  "message": "User created successfully"
+}
+</div>
+
+<h4>2. Login (Get Token)</h4>
+<code>POST /api/users/login/</code>
+<div class="code-block">
+Request:
+{
+  "username": "trader",
+  "password": "secure_password"
+}
+
+Response:
+{
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGc...",
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+</div>
+
+<h4>3. Refresh Token</h4>
+<code>POST /api/users/refresh/</code>
+<div class="code-block">
+Request:
+{
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+
+Response:
+{
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+</div>
+
+<h3>📈 Trading Endpoints</h3>
+
+<h4>4. Get Current Strategy</h4>
+<code>GET /api/trading/strategies/current/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+
+Response:
+{
+  "strategy_name": "day_trading",
+  "parameters": {
+    "entry_tf": "M5",
+    "confirm_tf": "M15",
+    "target_pips": "20-50",
+    "stop_loss_pips": "10-15"
+  }
+}
+</div>
+
+<h4>5. Select Strategy</h4>
+<code>POST /api/trading/strategies/select/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+Request:
+{
+  "strategy": "scalping"
+}
+
+Response:
+{
+  "message": "Strategy changed to scalping",
+  "strategy": "scalping"
+}
+</div>
+
+<h4>6. Detect Trading Signal</h4>
+<code>POST /api/detect-signal/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+Request:
+{
+  "symbol": "EURUSD",
+  "candles": {
+    "M1": [...candle_data...],
+    "M5": [...candle_data...],
+    "M15": [...candle_data...],
+    "H1": [...candle_data...]
+  }
+}
+
+Response:
+{
+  "found": true,
+  "signal": {
+    "direction": "buy",
+    "entry_price": 1.0850,
+    "stop_loss": 1.0820,
+    "take_profit": 1.0950,
+    "confidence": 85.0,
+    "reason": "Day Trading: OB=true, FVG=true, LiqGrab=true"
+  }
+}
+</div>
+
+<h4>7. Execute Strategy Signal</h4>
+<code>POST /api/execute-signal/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+Request:
+{
+  "symbol": "EURUSD",
+  "signal": {
+    "direction": "buy",
+    "entry_price": 1.0850,
+    "stop_loss": 1.0820,
+    "take_profit": 1.0950,
+    "confidence": 85.0
+  }
+}
+
+Response:
+{
+  "message": "Trade executed",
+  "ticket": "TRADE_001",
+  "trade": {
+    "symbol": "EURUSD",
+    "strategy": "day_trading",
+    "volume": 0.5,
+    "entry_price": 1.0850
+  }
+}
+</div>
+
+<h4>8. Get All Trades</h4>
+<code>GET /api/trading/trades/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+
+Response:
+{
+  "count": 150,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "symbol": "EURUSD",
+      "trade_type": "buy",
+      "entry_price": "1.0850",
+      "stop_loss": "1.0820",
+      "take_profit": "1.0950",
+      "status": "open",
+      "strategy": "day_trading",
+      "opened_at": "2026-05-11T14:30:00Z"
+    }
+  ]
+}
+</div>
+
+<h4>9. Get Trade Statistics</h4>
+<code>GET /api/trading/trades/statistics/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+
+Response:
+{
+  "total_trades": 150,
+  "win_rate": 65.3,
+  "by_strategy": {
+    "scalping": {
+      "count": 50,
+      "wins": 32,
+      "pnl": 850.00
+    },
+    "day_trading": {
+      "count": 80,
+      "wins": 45,
+      "pnl": 1750.50
+    },
+    "positional": {
+      "count": 20,
+      "wins": 10,
+      "pnl": 850.00
+    }
+  }
+}
+</div>
+
+<h3>✅ Available Strategies</h3>
+
+<h4>Get All Strategies</h4>
+<code>GET /api/trading/strategies/available/</code>
+<div class="code-block">
+Headers:
+Authorization: Bearer YOUR_TOKEN
+
+Response:
+{
+  "strategies": [
+    {
+      "name": "scalping",
+      "entry_tf": "M1",
+      "confirm_tf": "M5",
+      "target_pips": "5-10",
+      "stop_loss_pips": "3-5",
+      "trades_per_day": "10-50"
+    },
+    {
+      "name": "day_trading",
+      "entry_tf": "M5",
+      "confirm_tf": "M15",
+      "target_pips": "20-50",
+      "stop_loss_pips": "10-15",
+      "trades_per_day": "2-5"
+    },
+    {
+      "name": "positional",
+      "entry_tf": "M15",
+      "confirm_tf": "H1",
+      "target_pips": "100-500",
+      "stop_loss_pips": "30-50",
+      "trades_per_week": "1-3"
+    }
+  ]
+}
+</div>
+
+<h3>🛠️ Quick Start</h3>
+
+<ol>
+    <li><strong>Register:</strong> POST to /api/users/register/ with username, email, password</li>
+    <li><strong>Login:</strong> POST to /api/users/login/ to get JWT tokens</li>
+    <li><strong>Select Strategy:</strong> POST to /api/trading/strategies/select/ to choose your trading style</li>
+    <li><strong>Detect Signal:</strong> POST to /api/detect-signal/ with candle data</li>
+    <li><strong>Execute Trade:</strong> POST to /api/execute-signal/ to place the trade</li>
+    <li><strong>Monitor:</strong> GET /api/trading/trades/ to see all trades</li>
+    <li><strong>Analyze:</strong> GET /api/trading/trades/statistics/ for performance metrics</li>
+</ol>
+
+<h3>📝 Using cURL</h3>
+
+<div class="code-block">
+# 1. Login
+curl -X POST http://localhost:8000/api/users/login/ \
+  -H "Content-Type: application/json" \
+  -d '{"username":"trader","password":"password"}'
+
+# 2. Select Strategy
+curl -X POST http://localhost:8000/api/trading/strategies/select/ \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"strategy":"scalping"}'
+
+# 3. Detect Signal
+curl -X POST http://localhost:8000/api/detect-signal/ \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "symbol":"EURUSD",
+    "candles":{
+      "M1":[...],
+      "M5":[...]
+    }
+  }'
+</div>
+
+<h3>📊 Frontend Integration</h3>
+
+<p>Check <code>frontend_example/</code> directory for a complete React dashboard example that integrates with these API endpoints.</p>
+
+<div class="success">
+    ✅ API is ready! Start making requests with your JWT token in the Authorization header.
+</div>
+
+{% endblock %}

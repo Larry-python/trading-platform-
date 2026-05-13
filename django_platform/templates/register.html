@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Trading Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-container {
+        max-width: 450px;
+        margin: 40px auto;
+    }
+    
+    .register-box {
+        background: #1a1f2e;
+        border: 1px solid #2a3f5f;
+        border-radius: 8px;
+        padding: 40px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    
+    .register-box h3 {
+        text-align: center;
+        color: #2a9d8f;
+        margin-bottom: 30px;
+        font-size: 24px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #e0e0e0;
+        font-weight: 500;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        background: #0f1419;
+        border: 1px solid #2a3f5f;
+        border-radius: 4px;
+        color: #e0e0e0;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #2a9d8f;
+        box-shadow: 0 0 8px rgba(42, 157, 143, 0.3);
+    }
+    
+    .register-btn {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #2a9d8f 0%, #1e7e74 100%);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .register-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(42, 157, 143, 0.4);
+    }
+    
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #999;
+    }
+    
+    .login-link a {
+        color: #2a9d8f;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .alert {
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: none;
+    }
+    
+    .alert.show {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-box">
+        <h3>📝 Create Account</h3>
+        
+        <div class="alert alert-success" id="successAlert"></div>
+        <div class="alert alert-error" id="errorAlert"></div>
+        
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password2">Confirm Password</label>
+                <input type="password" id="password2" name="password2" placeholder="Confirm your password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="strategy">Preferred Strategy</label>
+                <select id="strategy" name="strategy">
+                    <option value="scalping">⚡ Scalping (5-10 pips)</option>
+                    <option value="day_trading" selected>📊 Day Trading (20-50 pips)</option>
+                    <option value="positional">🏛️ Positional (100+ pips)</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="register-btn">Create Account</button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="{% url 'token_obtain_pair' %}">Login here</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8000/api';
+    
+    async function handleRegister(event) {
+        event.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const password2 = document.getElementById('password2').value;
+        const strategy = document.getElementById('strategy').value;
+        
+        if (password !== password2) {
+            showAlert('Passwords do not match!', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_BASE}/users/register/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showAlert('Account created! Logging in...', 'success');
+                // Auto-login after registration
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 1500);
+            } else {
+                showAlert(data.username?.[0] || data.email?.[0] || 'Registration failed', 'error');
+            }
+        } catch (error) {
+            showAlert('Error: ' + error.message, 'error');
+        }
+    }
+    
+    function showAlert(message, type) {
+        const alertEl = document.getElementById(type === 'success' ? 'successAlert' : 'errorAlert');
+        alertEl.textContent = message;
+        alertEl.classList.add('show');
+        setTimeout(() => alertEl.classList.remove('show'), 5000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Trading Platform{% endblock %}
+
+{% block content %}
+<h2>🚀 Welcome to the Trading Platform</h2>
+
+<p>A production-ready multi-user trading platform powered by SMC (Smart Money Concepts) analysis and automated strategy execution.</p>
+
+<div class="info" style="margin-top: 20px;">
+    <strong>⚡ Status: </strong>✅ All Systems Operational<br>
+    <strong>📊 Strategies Available: </strong>3 (Scalping, Day Trading, Positional)<br>
+    <strong>🔐 Authentication: </strong>JWT Token-Based<br>
+    <strong>💾 Database: </strong>SQLite (Production-Ready)
+</div>
+
+<h3 style="margin-top: 40px;">✨ Key Features</h3>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0;">
+    <div style="background: #0f1419; border: 1px solid #2a3f5f; padding: 20px; border-radius: 8px;">
+        <h4>📈 Three Trading Strategies</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li>✓ Scalping (M1-M5, 5-10 pips)</li>
+            <li>✓ Day Trading (M5-M15, 20-50 pips)</li>
+            <li>✓ Positional (M15-H1, 100+ pips)</li>
+        </ul>
+    </div>
+    
+    <div style="background: #0f1419; border: 1px solid #2a3f5f; padding: 20px; border-radius: 8px;">
+        <h4>🧠 SMC Logic</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li>✓ Order Blocks (OB)</li>
+            <li>✓ Fair Value Gaps (FVG)</li>
+            <li>✓ Liquidity Sweeps</li>
+            <li>✓ Market Structure Shifts</li>
+        </ul>
+    </div>
+    
+    <div style="background: #0f1419; border: 1px solid #2a3f5f; padding: 20px; border-radius: 8px;">
+        <h4>🔐 Enterprise Security</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li>✓ JWT Authentication</li>
+            <li>✓ User Isolation</li>
+            <li>✓ CORS Protected</li>
+            <li>✓ Rate Limiting Ready</li>
+        </ul>
+    </div>
+    
+    <div style="background: #0f1419; border: 1px solid #2a3f5f; padding: 20px; border-radius: 8px;">
+        <h4>🚀 Deployment Ready</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li>✓ REST API</li>
+            <li>✓ WebSocket Ready</li>
+            <li>✓ Celery Tasks Ready</li>
+            <li>✓ Production Config</li>
+        </ul>
+    </div>
+</div>
+
+<h3 style="margin-top: 40px;">🎯 Getting Started</h3>
+
+<h4>Step 1: Register</h4>
+<div class="code-block">
+curl -X POST http://localhost:8000/api/users/register/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "your_username",
+    "email": "you@example.com",
+    "password": "your_secure_password"
+  }'
+</div>
+
+<h4>Step 2: Login</h4>
+<div class="code-block">
+curl -X POST http://localhost:8000/api/users/login/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "your_username",
+    "password": "your_secure_password"
+  }'
+
+# Save the "access" token for API requests
+</div>
+
+<h4>Step 3: Select Your Strategy</h4>
+<div class="code-block">
+curl -X POST http://localhost:8000/api/trading/strategies/select/ \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"strategy": "scalping"}'  # or "day_trading" or "positional"
+</div>
+
+<h4>Step 4: Start Trading</h4>
+<div class="code-block">
+# Detect signals using your strategy
+curl -X POST http://localhost:8000/api/detect-signal/ \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "symbol": "EURUSD",
+    "candles": {
+      "M1": [...],
+      "M5": [...],
+      "M15": [...],
+      "H1": [...]
+    }
+  }'
+</div>
+
+<h3 style="margin-top: 40px;">📚 Documentation</h3>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0;">
+    <button onclick="window.location.href='/api/'">📖 API Documentation</button>
+    <button onclick="window.location.href='/admin/'">⚙️ Django Admin</button>
+    <button onclick="window.location.href='/api/schema/'">📋 OpenAPI Schema</button>
+    <button onclick="window.location.href='/frontend_example/'">🎨 Frontend Example</button>
+</div>
+
+<h3 style="margin-top: 40px;">🔧 System Architecture</h3>
+
+<div class="code-block">
+┌─────────────────────────────────────────────────────────────┐
+│                    Trading Platform                          │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  Frontend              API Layer          Backend            │
+│  ────────              ────────            ───────            │
+│  React App  ◄─────►  REST API  ◄────►  Django ORM           │
+│  (SPA)     JWT Auth   (DRF)        Strategy Factory         │
+│                      +             TradingService            │
+│                      Swagger       Risk Management           │
+│                                                               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Strategies: Scalping │ Day Trading │ Positional    │   │
+│  │  SMC Logic: OB │ FVG │ Liq-Sweep │ MSS             │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Brokers: Sandbox │ MT5 │ IC Markets │ (extensible) │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Database: SQLite (Dev) │ PostgreSQL (Production)   │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+</div>
+
+<h3 style="margin-top: 40px;">📊 API Endpoints Summary</h3>
+
+<table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+    <tr style="background: #1e3c72; border-bottom: 2px solid #2a9d8f;">
+        <th style="padding: 12px; text-align: left; color: #2a9d8f;">Method</th>
+        <th style="padding: 12px; text-align: left; color: #2a9d8f;">Endpoint</th>
+        <th style="padding: 12px; text-align: left; color: #2a9d8f;">Purpose</th>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">POST</td>
+        <td style="padding: 12px;">/api/users/register/</td>
+        <td style="padding: 12px;">Create new user account</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">POST</td>
+        <td style="padding: 12px;">/api/users/login/</td>
+        <td style="padding: 12px;">Get JWT authentication token</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">GET</td>
+        <td style="padding: 12px;">/api/trading/strategies/available/</td>
+        <td style="padding: 12px;">List all available strategies</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">POST</td>
+        <td style="padding: 12px;">/api/trading/strategies/select/</td>
+        <td style="padding: 12px;">Change trading strategy</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">POST</td>
+        <td style="padding: 12px;">/api/detect-signal/</td>
+        <td style="padding: 12px;">Detect trading signal</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">POST</td>
+        <td style="padding: 12px;">/api/execute-signal/</td>
+        <td style="padding: 12px;">Execute trade from signal</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #2a3f5f;">
+        <td style="padding: 12px;">GET</td>
+        <td style="padding: 12px;">/api/trading/trades/</td>
+        <td style="padding: 12px;">Get all user trades</td>
+    </tr>
+    <tr>
+        <td style="padding: 12px;">GET</td>
+        <td style="padding: 12px;">/api/trading/trades/statistics/</td>
+        <td style="padding: 12px;">Get trading performance stats</td>
+    </tr>
+</table>
+
+<h3 style="margin-top: 40px;">💡 Tips</h3>
+
+<ul style="line-height: 2;">
+    <li><strong>Start with Scalping:</strong> Best for learning and testing your setup with minimal risk</li>
+    <li><strong>Monitor Statistics:</strong> Use /api/trading/trades/statistics/ to track performance per strategy</li>
+    <li><strong>Use Sandbox:</strong> Test your system thoroughly before going live</li>
+    <li><strong>Keep Tokens Secure:</strong> Store JWT tokens securely and refresh regularly</li>
+    <li><strong>Multi-User:</strong> Each user gets isolated account with their own trades and settings</li>
+</ul>
+
+<div class="success" style="margin-top: 40px;">
+    ✅ <strong>Your platform is ready to trade!</strong> Head to <a href="/api/" style="color: #4caf50; text-decoration: underline;">/api/</a> to view detailed documentation or start making API calls.
+</div>
+
+{% endblock %}
